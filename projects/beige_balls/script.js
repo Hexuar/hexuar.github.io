@@ -1,4 +1,4 @@
-const G = 5000;
+const G = 3000;
 const BALL_SIZE = 15;
 const ELASTICITY = 0.8;
 
@@ -16,6 +16,9 @@ class Ball {
     }
 
     Update(deltaTime) {
+        let oldPosition = new Vec2(this.position.x, this.position.y);
+        let oldVelocity = new Vec2(this.velocity.x, this.velocity.y);
+
         // Velocity Verlet
         this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime))
         this.position.add(Vec2.mul(this.velocity, deltaTime))
@@ -25,7 +28,7 @@ class Ball {
         // Collision
         if (this.position.y + this.radius >= canvas.height) {
             this.position.y -= 2 * (this.position.y + this.radius - canvas.height);
-            this.velocity.y *= -ELASTICITY;
+            this.velocity.y = -ELASTICITY * Math.sqrt(Math.pow(oldVelocity.y, 2) + 2 * G * Math.abs(this.position.y - oldPosition.y));
         }
         if(this.position.x + this.radius >= canvas.width) {
             this.velocity.x *= -ELASTICITY;
