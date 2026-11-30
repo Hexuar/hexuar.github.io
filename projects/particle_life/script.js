@@ -3,7 +3,7 @@ const settings = {
     simulationSpeed : 5000,
     friction : 0.3,
     typeCount : 5,
-    particleCount : 2500,
+    particleDensity : 0.001,
     minRadiusMin : 10,
     minRadiusMax : 60,
     maxRadiusMin : 90,
@@ -37,7 +37,8 @@ function Init() {
         }
     }
 
-    for (let i = 0; i < settings.particleCount; i++) {
+    let particleCount = canvas.width * canvas.height * settings.particleDensity;
+    for (let i = 0; i < particleCount; i++) {
         new Particle(Vec2(Math.random() * canvas.width, Math.random() * canvas.height), Math.randInt(settings.typeCount));
     }
 }
