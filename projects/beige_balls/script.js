@@ -1,57 +1,54 @@
-const G = 0.5;
+const G = 5000;
 const BALL_SIZE = 15;
 const ELASTICITY = 0.8;
 
-const balls = [];
+const balls = []
 class Ball {
-    constructor(pos, radius, color, velocity = new Vec2(0,0)) {
-        this.pos = pos;
-        this.radius = radius;
-        this.color = color;
-
+    constructor(position, radius, color, velocity = new Vec2(0,0)) {
+        this.position = position;
         this.velocity = velocity;
         this.acceleration = new Vec2();
 
-        balls.push(this);
+        this.radius = radius;
+        this.color = color;
+
+        balls.push(this)
     }
 
-    Update() {
-        let oldPos = new Vec2(this.pos.x, this.pos.y);
-        let oldVelocity = new Vec2(this.velocity.x, this.velocity.y);
+    Update(deltaTime) {
+        // Velocity Verlet
+        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime))
+        this.position.add(Vec2.mul(this.velocity, deltaTime))
+        this.acceleration = Vec2(0, G)
+        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime))
 
-        this.acceleration.y = G;
-        this.velocity.add(this.acceleration);
-        this.pos.add(oldVelocity);
-
-        // Ground Collision & Gravity
-        if (this.pos.y + this.radius >= canvas.height) {
-            this.pos.y -= 2 * (this.pos.y + this.radius - canvas.height);
-            this.velocity.y = -ELASTICITY * Math.sqrt(Math.pow(oldVelocity.y, 2) + 2 * G * Math.abs(this.pos.y - oldPos.y));
+        // Collision
+        if (this.position.y + this.radius >= canvas.height) {
+            this.position.y -= 2 * (this.position.y + this.radius - canvas.height);
+            this.velocity.y *= -ELASTICITY;
         }
-
-        // Wall collision
-        if(this.pos.x + this.radius >= canvas.width) {
+        if(this.position.x + this.radius >= canvas.width) {
             this.velocity.x *= -ELASTICITY;
-            this.pos.x = canvas.width - this.radius;
+            this.position.x = canvas.width - this.radius;
         }
-        if(this.pos.x - this.radius <= 0) {
+        if(this.position.x - this.radius <= 0) {
             this.velocity.x *= -ELASTICITY;
-            this.pos.x = this.radius;
+            this.position.x = this.radius;
         }
 
         // Ball collision
         balls.forEach((ball) => {
             if (ball == this) return;
 
-            let d = Vec2.sub(ball.pos, this.pos);
+            let d = Vec2.sub(ball.position, this.position);
             let distance = d.length;
 
             if (Math.pow(distance, 2) < Math.pow(ball.radius + this.radius, 2)) {
                 let dn = Vec2.div(d, distance);
 
                 let di = Vec2.mul(dn, (distance - ball.radius - this.radius));
-                this.pos.add(di);
-                ball.pos.sub(di);
+                this.position.add(di);
+                ball.position.sub(di);
 
                 let a = Vec2.mul(dn, Vec2.dot(this.velocity, dn));
                 let b = Vec2.mul(dn, Vec2.dot(ball.velocity, dn));
@@ -63,7 +60,7 @@ class Ball {
     }
 
     Draw() {
-        FillCircle(this.pos, this.radius, this.color);
+        FillCircle(this.position, this.radius, this.color);
     }
 }
 
@@ -76,14 +73,14 @@ function SpawnBalls(count) {
 SpawnBalls(500);
 
 
-function Update() {
+function Update(deltaTime) {
     Fill("teal");
 
     if (mouse.pressed(0) || mouse.held(2))
         new Ball(new Vec2(mouse.pos.x, mouse.pos.y), BALL_SIZE, "beige");
 
     balls.forEach((ball) => {
-        ball.Update();
+        ball.Update(deltaTime);
         ball.Draw();
     });
 }
