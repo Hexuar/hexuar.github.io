@@ -15,6 +15,13 @@ class Ball {
         balls.push(this)
     }
 
+    get potentialEnergy() {
+        return G * (canvas.height - this.position.y - this.radius);
+    }
+    get kineticEnergy() {
+        return 0.5 * this.velocity.lengthSquared;
+    }
+
     Update(deltaTime) {
         let oldPosition = new Vec2(this.position.x, this.position.y);
         let oldVelocity = new Vec2(this.velocity.x, this.velocity.y);
@@ -76,14 +83,27 @@ function SpawnBalls(count) {
 SpawnBalls(500);
 
 
+t = 0;
 function Update(deltaTime) {
     Fill("teal");
 
     if (mouse.pressed(0) || mouse.held(2))
         new Ball(new Vec2(mouse.pos.x, mouse.pos.y), BALL_SIZE, "beige");
 
+    E_pot = 0;
+    E_kin = 0;
     balls.forEach((ball) => {
         ball.Update(deltaTime);
         ball.Draw();
+
+        E_pot += ball.potentialEnergy * 1e-6;
+        E_kin += ball.kineticEnergy * 1e-6;
     });
+
+    if (t > 0.5) {
+        console.log("Energy:", { "Total": Math.toPrecision(E_pot + E_kin, 2), "Potential": Math.toPrecision(E_pot, 2), "Kinetic": Math.toPrecision(E_kin, 2) })
+        t = 0;
+    }
+
+    t += deltaTime;
 }
