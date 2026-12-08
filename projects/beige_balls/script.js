@@ -1,8 +1,19 @@
 const G = 3000;
 const BALL_SIZE = 15;
-const ELASTICITY = 0.8;
+const ELASTICITY = 1.0;
 
-const balls = []
+const walls = [];
+class Wall {
+    constructor(position, normal) {
+        this.position = position;
+        this.normal = normal;
+
+        walls.push(this);
+    }
+}
+
+
+const balls = [];
 class Ball {
     constructor(position, radius, color, velocity = new Vec2(0,0)) {
         this.position = position;
@@ -12,7 +23,7 @@ class Ball {
         this.radius = radius;
         this.color = color;
 
-        balls.push(this)
+        balls.push(this);
     }
 
     get potentialEnergy() {
@@ -23,50 +34,45 @@ class Ball {
     }
 
     Update(deltaTime) {
-        let oldPosition = new Vec2(this.position.x, this.position.y);
-        let oldVelocity = new Vec2(this.velocity.x, this.velocity.y);
+        let position = this.position.clone();
+        let velocity = this.velocity.clone();
+        let acceleration = this.acceleration.clone();
 
         // Velocity Verlet
-        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime))
-        this.position.add(Vec2.mul(this.velocity, deltaTime))
-        this.acceleration = Vec2(0, G)
-        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime))
+        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime));
+        this.position.add(Vec2.mul(this.velocity, deltaTime));
+        this.acceleration = Vec2(0, G);
+        this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime));
 
         // Collision
-        if (this.position.y + this.radius >= canvas.height) {
-            this.position.y -= 2 * (this.position.y + this.radius - canvas.height);
-            this.velocity.y = -ELASTICITY * Math.sqrt(Math.pow(oldVelocity.y, 2) + 2 * G * Math.abs(this.position.y - oldPosition.y));
-        }
-        if(this.position.x + this.radius >= canvas.width) {
-            this.velocity.x *= -ELASTICITY;
-            this.position.x = canvas.width - this.radius;
-        }
-        if(this.position.x - this.radius <= 0) {
-            this.velocity.x *= -ELASTICITY;
-            this.position.x = this.radius;
-        }
+        walls.forEach(wall => {
+            let d = Vec2.sub(this.position, wall.position);
+            if (Vec2.dot(d, wall.normal) <= this.radius) {
+                this.position = position;
+                this.velocity = velocity;
+                this.acceleration = acceleration;
+                this.velocity.sub(Vec2.mul(wall.normal, ELASTICITY * 2 * Vec2.dot(this.velocity, wall.normal)));
+            }
+        });
 
-        // Ball collision
-        balls.forEach((ball) => {
+        balls.forEach(ball => {
             if (ball == this) return;
+            let d = Vec2.sub(this.position, ball.position);
 
-            let d = Vec2.sub(ball.position, this.position);
-            let distance = d.length;
+            if (d.lengthSquared < Math.sq(this.radius + ball.radius)) {
+                this.position = position;
+                this.velocity = velocity;
+                this.acceleration = acceleration;
 
-            if (Math.pow(distance, 2) < Math.pow(ball.radius + this.radius, 2)) {
-                let dn = Vec2.div(d, distance);
+                let normal = Vec2.normalize(d);
 
-                let di = Vec2.mul(dn, (distance - ball.radius - this.radius));
-                this.position.add(di);
-                ball.position.sub(di);
-
-                let a = Vec2.mul(dn, Vec2.dot(this.velocity, dn));
-                let b = Vec2.mul(dn, Vec2.dot(ball.velocity, dn));
+                let a = Vec2.mul(normal, Vec2.dot(this.velocity, normal));
+                let b = Vec2.mul(normal, Vec2.dot(ball.velocity, normal));
 
                 this.velocity.sub(Vec2.mul(a, 1 + ELASTICITY));
                 ball.velocity.sub(Vec2.mul(b, 1 + ELASTICITY));
             }
-        });
+        })
     }
 
     Draw() {
@@ -76,11 +82,26 @@ class Ball {
 
 
 function SpawnBalls(count) {
-    for(var i = 0; i < count; i++) {
-        new Ball(new Vec2(Math.random() * canvas.width, Math.random() * canvas.height), BALL_SIZE, "beige");
+    for (let i = 0; i < count; i++) {
+        let position = new Vec2(BALL_SIZE + Math.random() * (canvas.width - 2 * BALL_SIZE), BALL_SIZE + Math.random() * (canvas.height - 2 * BALL_SIZE));
+        let ok = true;
+        for (let j = 0; j < balls.length; j++) {
+            if (Vec2.distance(balls[j].position, position) < 2 * BALL_SIZE) {
+                ok = false;
+                break;
+            }
+        }
+        if (!ok) {
+            i--;
+            continue;
+        }
+        new Ball(position, BALL_SIZE, "beige");
     }
 }
-SpawnBalls(500);
+SpawnBalls(1);
+new Wall(new Vec2(0, canvas.height), new Vec2(0, -1));
+new Wall(new Vec2(0, 0), new Vec2(1, 0));
+new Wall(new Vec2(canvas.width, 0), new Vec2(-1, 0));
 
 
 t = 0;
@@ -101,7 +122,7 @@ function Update(deltaTime) {
     });
 
     if (t > 0.5) {
-        console.log("Energy:", { "Total": Math.toPrecision(E_pot + E_kin, 2), "Potential": Math.toPrecision(E_pot, 2), "Kinetic": Math.toPrecision(E_kin, 2) })
+        console.log("Energy:", {"Total": E_pot + E_kin, "Potential": E_pot, "Kinetic": E_kin})
         t = 0;
     }
 
