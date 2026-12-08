@@ -98,7 +98,7 @@ function SpawnBalls(count) {
         new Ball(position, BALL_SIZE, "beige");
     }
 }
-SpawnBalls(1);
+SpawnBalls(500);
 new Wall(new Vec2(0, canvas.height), new Vec2(0, -1));
 new Wall(new Vec2(0, 0), new Vec2(1, 0));
 new Wall(new Vec2(canvas.width, 0), new Vec2(-1, 0));
