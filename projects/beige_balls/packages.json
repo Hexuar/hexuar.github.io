@@ -2,6 +2,8 @@
   "packageGroup": "Game",
   "packageDirectory": "",
   "packages": [
+    "wall.js",
+    "ball.js",
     "script.js"
   ]
 }
