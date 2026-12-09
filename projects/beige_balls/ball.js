@@ -28,9 +28,7 @@ class Ball {
         // Collision
         walls.forEach(wall => {
             if (!this.IsCollidingWall(wall)) return;
-
-            let collisionTime = this.WallCollisionTime(wall, position, velocity, acceleration);
-            this.WallCollide(deltaTime, collisionTime, wall, position, velocity, acceleration);
+            this.WallCollide(wall, position, velocity, acceleration);
         });
 
         balls.forEach(ball => {
@@ -53,19 +51,6 @@ class Ball {
         this.velocity.add(Vec2.mul(this.acceleration, 0.5 * deltaTime));
     }
 
-    // Time until collision with wall
-    WallCollisionTime(wall, position, velocity, acceleration) {
-        let r = Vec2.mul(wall.normal, this.radius)
-        let b = Vec2.dot(velocity, wall.normal) / Vec2.dot(acceleration, wall.normal);
-        let dt = -b + Math.sqrt(Math.pow(b, 2) - 2 * Vec2.dot(Vec2.sub(Vec2.sub(position, wall.position), r), wall.normal) / Vec2.dot(acceleration, wall.normal));
-        if (Vec2.dot(acceleration, wall.normal) == 0) {
-            dt = -Vec2.dot(Vec2.sub(Vec2.sub(position, wall.position), r), wall.normal) / Vec2.dot(velocity, wall.normal);
-        }
-        if (isNaN(dt) || dt < 0) dt = 0;
-
-        return dt;
-    }
-
     IsCollidingWall(wall) {
         return Vec2.dot(Vec2.sub(this.position, wall.position), wall.normal) < this.radius
     }
@@ -73,14 +58,11 @@ class Ball {
         return Vec2.sub(this.position, ball.position).lengthSquared < Math.sq(this.radius + ball.radius)
     }
 
-    WallCollide(deltaTime, collisionTime, wall, position, velocity, acceleration) {
+    WallCollide(wall, position, velocity, acceleration) {
         this.position = position;
         this.velocity = velocity;
         this.acceleration = acceleration;
-
-        if(collisionTime != 0) this.TimeStep(collisionTime);
         this.velocity.sub(Vec2.mul(wall.normal, ELASTICITY * 2 * Vec2.dot(this.velocity, wall.normal)));
-        if(collisionTime != 0) this.TimeStep(deltaTime - collisionTime);
     }
     BallCollide(ball, position, velocity, acceleration) {
         this.position = position;
