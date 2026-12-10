@@ -1,5 +1,4 @@
 package main
-import "core:fmt"
 
 foreign import js "js_env"
 @(default_calling_convention = "contextless")
@@ -9,15 +8,23 @@ foreign js {
 	fill_circle :: proc(position : [2]f32, radius : f32, style : string, layer : int = 0) ---
 }
 
-main :: proc() {
-	log_string("Hello from Odin.")
+main :: proc() {}
+
+
+Game :: struct {
+	ball : [2]f32
 }
 
-ball : [2]f32 = {100, 100}
+@export
+init :: proc() -> ^Game {
+	game := new(Game)
+	game.ball = {100, 100}
+	return game
+}
 
 @export
-run :: proc(deltaTime : f32) {
+run :: proc(deltaTime : f32, game : ^Game) {
 	fill("teal")
-	fill_circle(ball, 25, "white")
-	ball.x += 100 * deltaTime
+	fill_circle(game.ball, 25, "white")
+	game.ball.x += 100 * deltaTime
 }

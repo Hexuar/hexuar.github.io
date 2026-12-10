@@ -9,7 +9,7 @@ function GetString(ptr, len) {
 const imports = {
     odin_env: {
         write() { },
-        rand_bytes() {}
+        rand_bytes() { },
     },
 
     js_env: {
@@ -21,7 +21,7 @@ const imports = {
         },
         fill_circle(x, y, radius, style, len, layer) {
             FillCircle(Vec2(x, y), radius, GetString(style, len), layer);
-        }
+        },
     }
 };
 
@@ -32,10 +32,10 @@ const imports = {
     );
 
     memory = instance.exports.memory;
-    instance.exports._start?.();
+    let data = instance.exports.init();
 
     Update = function(deltaTime) {
-        instance.exports.run(deltaTime);
+        instance.exports.run(deltaTime, data);
     }
 })()
 
