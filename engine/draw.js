@@ -246,7 +246,7 @@ function StrokeVector(vector, pos = new Vec2(), style, size = 2, layer = 0) {
     ctx.fillStyle = style;
     ctx.beginPath();
     ctx.moveTo(posB.x, posB.y);
-    ctx.lineTo(posctx.x, posctx.y);
+    ctx.lineTo(posC.x, posC.y);
     ctx.lineTo(posD.x, posD.y);
     ctx.lineTo(posB.x, posB.y);
     ctx.fill();
