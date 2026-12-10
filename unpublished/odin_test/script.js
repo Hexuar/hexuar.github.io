@@ -10,6 +10,8 @@ const imports = {
     odin_env: {
         write() { },
         rand_bytes() { },
+        sin: Math.sin,
+        cos: Math.cos
     },
 
     js_env: {
@@ -38,6 +40,3 @@ const imports = {
         instance.exports.run(deltaTime, data);
     }
 })()
-
-
-
